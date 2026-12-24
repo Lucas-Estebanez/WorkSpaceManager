@@ -89,16 +89,19 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Create output directory
-        run: mkdir -p artifacts
-
-      - name: Generate SBOM
-        uses: anchore/sbom-action@v0
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
         with:
-          path: .
-          format: cyclonedx-json
-          output-file: artifacts/sbom.cdx.json
-          upload-artifact: false
+          dotnet-version: 8.0.x
+
+      - name: Restore .NET dependencies
+        run: dotnet restore WorkSpaceManager.sln
+
+      - name: Install CycloneDX .NET tool
+        run: dotnet tool install --global CycloneDX
+
+      - name: Generate SBOM from the .NET solution
+        run: dotnet-CycloneDX WorkSpaceManager.sln --output artifacts --filename sbom.cdx.json
 
       - name: Upload SBOM
         uses: actions/upload-artifact@v4
